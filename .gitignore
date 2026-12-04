@@ -1,0 +1,5 @@
+demo.cjs
+node_modules/
+.env
+.env.*
+*.log

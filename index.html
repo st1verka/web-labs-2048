@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>2048 — Игра</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="game.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v5c0 5-3 8-6 8s-6-3-6-8ZM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 16v5m-5 0h10"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8.3 8.3 0 1 0-.8 6M20 4v6h-6"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 7v2"/></symbol>
+  <symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="waves" d="M16 9q3 3 0 6m3-9q5 6 0 12"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="spark" viewBox="0 0 40 48"><path d="M20 2Q23 21 38 24Q23 27 20 46Q17 27 2 24Q17 21 20 2Z"/></symbol>
+</svg>
+<nav aria-label="Настройки и правила">
+  <button id="sound" title="Звук" aria-label="Звук" aria-pressed="true"><svg><use href="#audio"/></svg></button>
+  <button id="help" title="Как играть" aria-label="Как играть">?</button>
+</nav>
+<main>
+  <header>
+    <h1>2048</h1>
+    <div class="stat"><span>Счёт</span><strong id="score" aria-live="polite">0</strong></div>
+    <div class="stat best"><span><svg><use href="#cup"/></svg>Рекорд</span><strong id="best">0</strong></div>
+  </header>
+  <section class="frame" aria-label="Игровое поле">
+    <svg class="art left" viewBox="0 0 220 260" aria-hidden="true">
+      <path class="trail" d="M-10 230C70 270 150 178 87 185S58 260 133 133"/>
+      <g transform="rotate(-14 111 100)">
+        <path fill="#272331" d="M115 29Q123 22 132 40L147 72 186 80Q205 84 191 101L164 128 167 168Q166 183 148 175L113 156 77 173Q57 180 61 159L65 124 38 94Q28 78 48 76L87 70Z"/>
+        <path fill="#ffda59" d="M101 30Q110 10 120 30L139 67 180 73Q200 76 186 92L157 121 162 161Q165 180 145 170L109 151 72 168Q52 177 56 156L62 118 34 89Q21 73 42 71L81 66Z"/>
+        <g fill="#272331" stroke="none"><ellipse cx="91" cy="97" rx="5" ry="10"/><ellipse cx="126" cy="97" rx="5" ry="10"/></g>
+        <path d="M94 117q15 19 30 0" fill="none"/>
+        <path d="M74 111h7m55 0h7" stroke="#fa8979" stroke-width="7"/>
+      </g>
+      <use href="#spark" x="164" y="3" width="28" height="35" fill="white"/>
+      <use href="#spark" x="23" y="142" width="22" height="29" fill="#b9acf8"/>
+    </svg>
+    <svg class="art right" viewBox="0 0 220 250" aria-hidden="true">
+      <g transform="rotate(12 110 120)">
+        <path fill="#272331" d="m99 36 70-5-39 71 50-6-111 134 26-91-47 6Z"/>
+        <path fill="#ff886f" d="M92 29 162 24 122 94 172 89 62 223 88 132 41 138Z"/>
+        <path d="m102 44-25 53" stroke="white" stroke-width="7"/>
+      </g>
+      <path d="M60 54 47 35m-3 42-23-7m59-31-2-22" fill="none"/>
+      <use href="#spark" x="160" y="147" width="34" height="42" fill="#ffda59"/>
+      <use href="#spark" x="26" y="180" width="22" height="28" fill="white"/>
+    </svg>
+    <div id="board"><div id="grid"></div><div id="tiles"></div></div>
+  </section>
+  <div class="actions">
+    <button class="primary" id="new"><svg><use href="#refresh"/></svg>Новая игра</button>
+    <button id="undo"><svg><use href="#back"/></svg>Отмена</button>
+    <button id="leaders"><svg><use href="#cup"/></svg>Рекорды</button>
+  </div>
+  <p class="hint"><span class="desktop">Используйте стрелки на клавиатуре</span><span class="touch">Смахивайте плитки по полю</span></p>
+  <p id="warning" hidden>Браузер не разрешает сохранять прогресс.</p>
+</main>
+<dialog id="popup" aria-labelledby="title">
+  <button id="dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <h2 id="title"></h2>
+  <section id="rules">
+    <p>Сдвигайте плитки <span class="desktop">стрелками на клавиатуре</span><span class="touch">свайпами по полю</span>. Одинаковые числа складываются, а их сумма добавляется к счёту.</p>
+    <p>За ход возможно несколько слияний. Четыре двойки дают две четвёрки, затем восьмёрку и в сумме 16 очков.</p>
+    <p>Соберите 2048 и продолжайте играть. Партия закончится, когда не останется ходов.</p>
+  </section>
+  <section id="ranking">
+    <p id="empty">Пока нет рекордов. Сохраните результат в конце партии.</p>
+    <table><thead><tr><th>Имя</th><th>Очки</th><th>Дата</th></tr></thead><tbody></tbody></table>
+  </section>
+  <section id="restart">
+    <p>Текущая партия будет потеряна.</p>
+    <button class="primary again">Начать заново</button>
+  </section>
+  <section id="finish">
+    <p>Ваш счёт — <b id="total"></b></p>
+    <form><label for="name">Имя игрока</label><input id="name" maxlength="18" placeholder="Введите имя" required pattern=".*\S.*">
+    <button class="primary">Сохранить результат</button></form>
+    <p id="saved" role="status">Ваш рекорд сохранён</p>
+    <button class="again">Начать заново</button>
+    <button id="finalLeaders">Рекорды</button>
+  </section>
+</dialog>
+</body>
+</html>
